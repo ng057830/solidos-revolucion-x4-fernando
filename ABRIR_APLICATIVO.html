@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="El mismo sólido de revolución explicado por capas cilíndricas en dx y discos en dy. Para Fernando.">
+  <title>Fernando · Un sólido, dos métodos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='32' y='47' text-anchor='middle' fill='white' font-size='44'%3E∫%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top-header">
+    <div class="header-titles">
+      <div class="brand-badge">Fernando · Cálculo integral · 3D interactivo</div>
+      <h1>Un sólido, dos métodos</h1>
+      <p>La misma región y el mismo eje de giro. Cambia la forma de cortarla.</p>
+    </div>
+    <div class="case-tabs" role="tablist" aria-label="Método de integración">
+      <button class="case-tab active" id="tab-shells" role="tab" aria-selected="true" aria-controls="explorer" type="button"><span class="tab-title">Capas cilíndricas</span><span class="tab-sub">Respecto de x · dx</span></button>
+      <button class="case-tab tab-washer" id="tab-disks" role="tab" aria-selected="false" aria-controls="explorer" type="button"><span class="tab-title">Arandelas / discos</span><span class="tab-sub">Respecto de y · dy</span></button>
+    </div>
+  </header>
+
+  <section class="exercise card">
+    <div><h2 class="card-title">El ejercicio</h2><p>Encuentra el volumen al girar la región encerrada por <strong>y = √x</strong>, <strong>y = 0</strong> y <strong>x = 4</strong> alrededor de la recta <strong class="axis-text">x = 4</strong>.</p></div>
+    <div class="exercise-result"><span>Mismo volumen en ambos métodos</span><strong>256π/15 ≈ 53,62 u³</strong></div>
+  </section>
+  <p class="axis-note"><strong>El eje siempre es x = 4 (vertical).</strong> «Respecto de x» o «respecto de y» indica la variable de integración. Con dy usamos discos: son arandelas cuyo radio interior es cero.</p>
+
+  <div id="explorer" role="tabpanel" aria-labelledby="tab-shells">
+  <section class="formula-banner">
+    <div class="card">
+      <h2 class="card-title"><span id="method-title">Capas cilíndricas · dx</span><span class="pill pill-blue" id="method-pill">Franja paralela al eje</span></h2>
+      <div class="core-idea"><p class="core-idea-text" id="method-desc">Una franja vertical gira y forma un tubo. Su radio se mide desde x = 4: r = 4 − x; su altura es h = √x.</p></div>
+      <div class="math-block math-tex" id="method-formula" data-display="true">V=2\pi\int_0^4(4-x)\sqrt{x}\,dx</div>
+    </div>
+    <div class="card">
+      <h2 class="card-title"><span>Medidor de volumen</span><span class="pill pill-teal">Punto medio</span></h2>
+      <div class="metrics-grid">
+        <div class="metric-box"><div class="metric-label">Exacto</div><div class="metric-val highlight-exact">53,62 u³</div><div class="metric-sub">256π / 15</div></div>
+        <div class="metric-box"><div class="metric-label" id="sum-label">Suma de N capas</div><div class="metric-val highlight-riemann" id="sum-value">—</div><div class="metric-sub" id="sum-error">—</div></div>
+        <div class="metric-box"><div class="metric-label">Volumen girado</div><div class="metric-val highlight-shell" id="swept-value">—</div><div class="metric-sub" id="swept-sub">—</div></div>
+      </div>
+      <p class="meter-note">Aumenta N: las piezas se afinan y la suma se acerca al volumen exacto.</p>
+    </div>
+  </section>
+
+  <section class="card controls-card" aria-label="Controles de visualización">
+    <div class="controls-grid">
+      <div class="control-group">
+        <div class="control-header"><label for="angle">Giro alrededor de x = 4</label><output id="angle-label" for="angle">270°</output></div>
+        <input id="angle" type="range" min="0" max="360" value="270" step="1">
+        <div class="btn-row"><button class="btn btn-primary" id="play" type="button">Animar giro</button><button class="btn btn-outline" id="cut" type="button">Corte 270°</button><button class="btn btn-outline" id="full" type="button">360°</button></div>
+      </div>
+      <div class="control-group">
+        <div class="control-header"><label for="position" id="position-title">Posición de la capa</label><output id="position-label" for="position">—</output></div>
+        <input id="position" type="range" min="0" max="9" value="4" step="1">
+        <div class="btn-row"><button class="btn btn-amber" id="scan" type="button">Recorrer las piezas</button><button class="btn btn-outline" id="isolate" type="button" aria-pressed="false">Aislar pieza</button></div>
+      </div>
+      <div class="control-group">
+        <div class="control-header"><label for="pieces">Cantidad de piezas</label><output id="pieces-label" for="pieces">N = 10</output></div>
+        <input id="pieces" type="range" min="1" max="80" value="10" step="1">
+        <div class="btn-row"><button class="btn btn-teal" id="show-pieces" type="button" aria-pressed="false">Ver N piezas en 3D</button></div>
+      </div>
+    </div>
+    <div class="toggles-row">
+      <label class="check-label"><input type="checkbox" id="solid" checked> Sólido continuo</label>
+      <label class="check-label"><input type="checkbox" id="sample" checked> Pieza muestra naranja</label>
+      <label class="check-label"><input type="checkbox" id="autorotate"> Rotación suave de cámara</label>
+      <button class="btn btn-outline" id="reset" type="button">Centrar cámara</button>
+    </div>
+  </section>
+
+  <section class="viz-grid">
+    <div class="card">
+      <h2 class="card-title"><span id="region-title">Región 2D · franja vertical</span><span class="pill pill-amber">y = √x</span></h2>
+      <div class="canvas-box"><canvas id="region" aria-label="Región bajo y igual a raíz de x entre cero y cuatro, con franja y radio medidos desde x igual a cuatro"></canvas></div>
+      <div class="legend-2d"><span class="legend-item"><i class="dot" style="background:#16a34a"></i> Eje x = 4</span><span class="legend-item"><i class="dot" style="background:#2563eb"></i> Región</span><span class="legend-item"><i class="dot" style="background:#f59e0b"></i> <span id="strip-label">Franja dx</span></span></div>
+      <p class="viz-caption" id="region-caption">Arrastra la franja para elegir una capa. El radio es la distancia horizontal desde la franja hasta x = 4.</p>
+    </div>
+    <div class="card">
+      <h2 class="card-title"><span>El mismo sólido 3D</span><span class="pill pill-violet" id="piece-badge">Tubo vertical</span></h2>
+      <div class="canvas-box dark-3d" id="scene"><div class="canvas-overlay-badge" id="scene-caption">Giro alrededor de x = 4</div><div class="canvas-hint">Arrastra para rotar · Rueda para zoom</div><p id="scene-error" hidden></p></div>
+      <div class="legend-2d"><span class="legend-item"><i class="dot" style="background:#22c55e"></i> Eje x = 4</span><span class="legend-item"><i class="dot" style="background:#3b82f6"></i> Sólido</span><span class="legend-item"><i class="dot" style="background:#f59e0b"></i> Pieza muestra</span></div>
+      <p class="viz-caption" id="sample-caption">—</p>
+    </div>
+  </section>
+
+  <section class="didactic-grid">
+    <div class="card">
+      <h2 class="card-title"><span id="anatomy-title">Del tubo a la fórmula</span><button class="btn btn-amber" id="unroll" type="button">Cortar y extender tubo</button></h2>
+      <p id="anatomy-desc">Corta y despliega la pared de la capa: queda una placa con largo 2πr, altura h y grosor Δx.</p>
+      <div class="unroll-canvas-wrap"><canvas id="anatomy" aria-label="Dimensiones de la pieza diferencial y su fórmula de volumen"></canvas></div>
+      <div class="shell-calc-strip" id="live-piece">—</div>
+      <p class="viz-caption">El dibujo tiene grosor visible. En la integral, Δx o Δy tiende a cero y se escribe dx o dy.</p>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Las tres ideas que lo explican</h2>
+      <div class="tips-cards">
+        <div class="tip-box tip-blue"><div class="tip-head">Capas: franja vertical, paralela al eje</div><p>La franja va de y = 0 a y = √x. Al girar forma un tubo con <strong>r = 4 − x</strong>, <strong>h = √x</strong> y espesor <strong>dx</strong>. Integramos de x = 0 a x = 4.</p></div>
+        <div class="tip-box tip-violet"><div class="tip-head">Discos: franja horizontal, perpendicular al eje</div><p>Despejamos <strong>x = y²</strong>. La franja va de x = y² hasta x = 4, así que <strong>R = 4 − y²</strong>. Como toca el eje, <strong>r interior = 0</strong>. El espesor es <strong>dy</strong>; y va de 0 a 2.</p></div>
+        <div class="tip-box tip-amber"><div class="tip-head">El radio siempre se mide desde x = 4</div><p>En ambos métodos es una distancia horizontal. En la capa, √x es su altura; en el disco, la longitud 4 − y² se convierte en radio.</p></div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <section class="card comparison-card">
+    <h2 class="card-title">Comparación del mismo ejercicio</h2>
+    <div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>Elemento</th><th>Capas cilíndricas · dx</th><th>Arandelas / discos · dy</th></tr></thead><tbody>
+      <tr><th>Eje de giro</th><td>x = 4 · vertical</td><td>x = 4 · vertical</td></tr>
+      <tr><th>Franja</th><td>Vertical · paralela al eje</td><td>Horizontal · perpendicular al eje</td></tr>
+      <tr><th>Qué forma al girar</th><td>Tubo hueco</td><td>Disco sin agujero</td></tr>
+      <tr><th>Dimensiones</th><td>r(x) = 4 − x; h(x) = √x</td><td>R(y) = 4 − y²; r(y) = 0</td></tr>
+      <tr><th>Grosor y límites</th><td>dx; 0 ≤ x ≤ 4</td><td>dy; 0 ≤ y ≤ 2</td></tr>
+      <tr><th>Integral</th><td><span class="math-tex">2\pi\int_0^4(4-x)\sqrt{x}\,dx</span></td><td><span class="math-tex">\pi\int_0^2(4-y^2)^2\,dy</span></td></tr>
+      <tr><th>Resultado</th><td><strong>256π/15 ≈ 53,62 u³</strong></td><td><strong>256π/15 ≈ 53,62 u³</strong></td></tr>
+    </tbody></table></div>
+    <div class="riemann-comparison"><div><strong>Aproximación con N = <span id="compare-n">10</span></strong><p>Las dos sumas usan el punto medio; sus errores pueden ser distintos. Las dos convergen a 53,616515…</p></div><div><span>Capas dx</span><strong id="compare-shells">—</strong><small id="error-shells">—</small></div><div><span>Discos dy</span><strong id="compare-disks">—</strong><small id="error-disks">—</small></div></div>
+  </section>
+
+  <section class="card solution-card">
+    <h2 class="card-title">El punto desarrollado de las dos formas</h2>
+    <div class="solutions">
+      <article id="solution-shells" class="solution active-solution"><h3>Capas cilíndricas · respecto de x</h3>
+        <div class="solution-step"><h4>Identificar radio y altura</h4><p>La distancia hasta x = 4 es 4 − x. La altura de la franja es √x − 0.</p><div class="math-block math-tex" data-display="true">r=4-x,\quad h=\sqrt{x},\quad 0\leq x\leq4</div></div>
+        <div class="solution-step"><h4>Sumar los tubos</h4><div class="math-block math-tex" data-display="true">V=2\pi\int_0^4 (4-x)\sqrt{x}\,dx</div><div class="math-block math-tex" data-display="true">=2\pi\int_0^4(4x^{1/2}-x^{3/2})\,dx</div></div>
+        <div class="solution-step"><h4>Integrar y evaluar</h4><div class="math-block math-tex" data-display="true">V=2\pi\left[\frac83x^{3/2}-\frac25x^{5/2}\right]_0^4</div><div class="math-block math-tex" data-display="true">=2\pi\left(\frac{64}3-\frac{64}5\right)=\frac{256\pi}{15}</div></div>
+        <div class="result-highlight"><span>Con capas</span><strong class="result-big">53,62 u³</strong></div>
+      </article>
+      <article id="solution-disks" class="solution"><h3>Arandelas / discos · respecto de y</h3>
+        <div class="solution-step"><h4>Despejar x y medir el radio</h4><p>De y = √x obtenemos x = y², con y ≥ 0. Cada franja horizontal llega al eje x = 4; no queda agujero.</p><div class="math-block math-tex" data-display="true">R=4-y^2,\quad r=0,\quad0\leq y\leq2</div></div>
+        <div class="solution-step"><h4>Sumar los discos</h4><div class="math-block math-tex" data-display="true">V=\pi\int_0^2\big[(4-y^2)^2-0^2\big]\,dy</div><div class="math-block math-tex" data-display="true">=\pi\int_0^2(16-8y^2+y^4)\,dy</div></div>
+        <div class="solution-step"><h4>Integrar y evaluar</h4><div class="math-block math-tex" data-display="true">V=\pi\left[16y-\frac83y^3+\frac15y^5\right]_0^2</div><div class="math-block math-tex" data-display="true">=\pi\left(32-\frac{64}3+\frac{32}5\right)=\frac{256\pi}{15}</div></div>
+        <div class="result-highlight"><span>Con discos</span><strong class="result-big">53,62 u³</strong></div>
+      </article>
+    </div>
+    <p class="fundamental-note"><strong>¿Por qué coinciden?</strong> Las capas llenan el sólido con tubos concéntricos; los discos lo llenan apilando rebanadas horizontales. Se suman las mismas partes del espacio de dos maneras distintas.</p>
+  </section>
+  <footer>Fernando · Sólidos de revolución · Giro alrededor de x = 4</footer>
+</main>
+<script src="vendor/katex.min.js"></script>
+<script src="offline.js"></script>
+</body>
+</html>
